@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking report</title><link rel="stylesheet" href="style.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Booking report</h1>
+<div class="stats" id="stats"></div>
+<div class="card" id="box"></div>
+</main>
+<script src="app.js"></script>
+<script>
+if (nav("admin-report.html")) {
+  var d = load(), act = 0, can = 0, val = 0;
+  d.bookings.forEach(function (b) { if (b.booking_status === "Booked") { act++; val += b.total_amount; } else can++; });
+  document.getElementById("stats").innerHTML =
+    '<div class="stat"><b>' + d.bookings.length + '</b>Total bookings</div><div class="stat"><b>' + act + '</b>Active</div>' +
+    '<div class="stat"><b>' + can + '</b>Cancelled</div><div class="stat"><b>Rs. ' + val.toFixed(2) + '</b>Active booking value</div>';
+  var rows = d.slots.map(function (s) {
+    var mine = d.bookings.filter(function (b) { return b.slot_id === s.slot_id; });
+    var a = mine.filter(function (b) { return b.booking_status === "Booked"; });
+    return {num:s.slot_number, total:mine.length, active:a.length, value:a.reduce(function (t, b) { return t + b.total_amount; }, 0)};
+  }).sort(function (x, y) { return y.total - x.total || x.num.localeCompare(y.num); });
+  var max = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([1]));
+  document.getElementById("box").innerHTML = '<h3>Bookings per slot</h3><table><tr><th>Slot</th><th>Total</th><th>Active</th><th>Value</th><th style="width:35%"></th></tr>' +
+    rows.map(function (r) { return '<tr><td>' + esc(r.num) + '</td><td>' + r.total + '</td><td>' + r.active + '</td><td>Rs. ' + r.value.toFixed(2) + '</td><td><div class="bar" style="width:' + (r.total / max * 100) + '%"></div></td></tr>'; }).join("") + '</table>';
+}
+</script></body></html>

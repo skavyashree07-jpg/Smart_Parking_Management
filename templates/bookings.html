@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><p class="section-kicker">MY BOOKINGS</p><h1>Booking management</h1><p>Review your current reservations and booking history.</p></div>
+  <a class="btn" href="{{ url_for('slot_list') }}"><i data-lucide="plus"></i> New booking</a>
+</div>
+<div class="booking-grid">
+  {% for booking in bookings %}
+  <article class="booking-card">
+    <div class="booking-card-head"><div><span>Booking ID</span><strong>#{{ booking.booking_id }}</strong></div><span class="status-badge {{ booking.booking_status|lower }}">{{ booking.booking_status }}</span></div>
+    <div class="booking-info">
+      <div><i data-lucide="parking-circle"></i><span><small>Parking slot</small><strong>{{ booking.slot_number }}</strong></span></div>
+      <div><i data-lucide="car-front"></i><span><small>Vehicle</small><strong>{{ booking.vehicle_number }}</strong></span></div>
+      <div><i data-lucide="calendar-clock"></i><span><small>Start time</small><strong>{{ booking.start_time.strftime('%d %b %Y, %H:%M') }}</strong></span></div>
+      <div><i data-lucide="calendar-check"></i><span><small>End time</small><strong>{{ booking.end_time.strftime('%d %b %Y, %H:%M') }}</strong></span></div>
+    </div>
+    <div class="booking-footer"><div><small>Total amount</small><strong>₹{{ "%.2f"|format(booking.total_amount) }}</strong></div>
+      {% if booking.booking_status == 'Confirmed' %}
+      <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}" data-confirm="Cancel this booking and release the slot?">
+        <button class="btn btn-danger" type="submit"><i data-lucide="x"></i> Cancel booking</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state wide"><i data-lucide="calendar-x"></i><h3>No bookings yet</h3><p>Your booking history will appear after you reserve a parking slot.</p><a class="btn" href="{{ url_for('slot_list') }}">Find parking</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

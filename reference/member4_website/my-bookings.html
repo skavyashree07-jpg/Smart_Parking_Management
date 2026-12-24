@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My bookings</title><link rel="stylesheet" href="style.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>My bookings</h1>
+<div id="flash"></div>
+<div class="card" id="box"></div>
+</main>
+<script src="app.js"></script>
+<script>
+function render() {
+  var d = load(), uid = +currentUser(), box = document.getElementById("box");
+  var mine = d.bookings.filter(function (b) { return b.user_id === uid; }).reverse();
+  if (!mine.length) { box.innerHTML = "<p>No bookings yet.</p>"; return; }
+  function veh(id) { return d.vehicles.filter(function (v) { return v.vehicle_id === id; })[0].vehicle_number; }
+  function slt(id) { return d.slots.filter(function (s) { return s.slot_id === id; })[0].slot_number; }
+  box.innerHTML = '<table><tr><th>ID</th><th>Vehicle</th><th>Slot</th><th>Start</th><th>End</th><th>Amount</th><th>Status</th><th></th></tr>' +
+    mine.map(function (b) {
+      return '<tr><td>' + b.booking_id + '</td><td>' + esc(veh(b.vehicle_id)) + '</td><td>' + esc(slt(b.slot_id)) + '</td><td>' + fmt(b.start_time) + '</td><td>' + fmt(b.end_time) +
+        '</td><td>Rs. ' + b.total_amount.toFixed(2) + '</td><td><span class="badge ' + b.booking_status + '">' + b.booking_status + '</span></td><td>' +
+        (b.booking_status === "Booked" ? '<button class="danger" data-id="' + b.booking_id + '">Cancel</button>' : '') + '</td></tr>';
+    }).join("") + '</table>';
+  box.querySelectorAll("button[data-id]").forEach(function (btn) {
+    btn.onclick = function () {
+      if (!confirm("Cancel this booking?")) return;
+      var r = cancelBooking(+btn.dataset.id); render(); flash(r[1], r[0]);
+    };
+  });
+}
+if (nav("my-bookings.html")) {
+  render();
+  var m = sessionStorage.getItem("msg");
+  if (m) { flash(m, "success"); sessionStorage.removeItem("msg"); }
+}
+</script></body></html>

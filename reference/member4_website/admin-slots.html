@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage slots</title><link rel="stylesheet" href="style.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Manage parking slots</h1>
+<div id="flash"></div>
+<div class="card"><h3>Add a slot</h3>
+<form id="add" class="row">
+  <input id="n_num" placeholder="Slot number (e.g. P04)" maxlength="10" required>
+  <select id="n_type"><option>Car</option><option>Bike</option></select>
+  <input id="n_rate" type="number" step="0.01" min="0" placeholder="Hourly rate" required>
+  <button>Add slot</button>
+</form></div>
+<div class="card" id="box"></div>
+</main>
+<script src="app.js"></script>
+<script>
+function render() {
+  var d = load();
+  document.getElementById("box").innerHTML = '<table><tr><th>ID</th><th>Slot</th><th>Type</th><th>Status</th><th>Rate/hr</th><th>Actions</th></tr>' +
+    d.slots.map(function (s) {
+      return '<tr data-id="' + s.slot_id + '"><td>' + s.slot_id + '</td><td><input class="num" value="' + esc(s.slot_number) + '" maxlength="10"></td>' +
+        '<td><select class="type"><option' + (s.slot_type === "Car" ? " selected" : "") + '>Car</option><option' + (s.slot_type === "Bike" ? " selected" : "") + '>Bike</option></select></td>' +
+        '<td><select class="status"><option' + (s.status === "Available" ? " selected" : "") + '>Available</option><option' + (s.status === "Occupied" ? " selected" : "") + '>Occupied</option></select></td>' +
+        '<td><input class="rate" type="number" step="0.01" min="0" value="' + s.hourly_rate + '"></td>' +
+        '<td><div class="row"><button class="light save">Save</button><button class="danger del">Delete</button></div></td></tr>';
+    }).join("") + '</table>';
+}
+function dup(d, num, exceptId) { return d.slots.some(function (s) { return s.slot_number.toLowerCase() === num.toLowerCase() && s.slot_id !== exceptId; }); }
+if (nav("admin-slots.html")) {
+  render();
+  document.getElementById("add").onsubmit = function (e) {
+    e.preventDefault();
+    var d = load(), num = document.getElementById("n_num").value.trim(), rate = parseFloat(document.getElementById("n_rate").value);
+    if (!num || isNaN(rate) || rate < 0) return flash("Please enter valid slot details.", "error");
+    if (dup(d, num, 0)) return flash("That slot number already exists.", "error");
+    d.slots.push({slot_id:d.nextSlot++, slot_number:num, slot_type:document.getElementById("n_type").value, status:"Available", hourly_rate:rate});
+    save(d); this.reset(); render(); flash("Slot added.", "success");
+  };
+  document.getElementById("box").onclick = function (e) {
+    var tr = e.target.closest("tr[data-id]"); if (!tr) return;
+    var id = +tr.dataset.id, d = load(), s = d.slots.filter(function (x) { return x.slot_id === id; })[0];
+    if (e.target.classList.contains("save")) {
+      var num = tr.querySelector(".num").value.trim(), rate = parseFloat(tr.querySelector(".rate").value);
+      if (!num || isNaN(rate) || rate < 0) return flash("Please enter valid slot details.", "error");
+      if (dup(d, num, id)) return flash("That slot number already exists.", "error");
+      s.slot_number = num; s.slot_type = tr.querySelector(".type").value; s.status = tr.querySelector(".status").value; s.hourly_rate = rate;
+      save(d); render(); flash("Slot updated.", "success");
+    }
+    if (e.target.classList.contains("del")) {
+      if (!confirm("Delete slot " + s.slot_number + "?")) return;
+      if (d.bookings.some(function (b) { return b.slot_id === id; })) return flash("This slot has bookings, so it cannot be deleted.", "error");
+      d.slots = d.slots.filter(function (x) { return x.slot_id !== id; });
+      save(d); render(); flash("Slot deleted.", "success");
+    }
+  };
+}
+</script></body></html>

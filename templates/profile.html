@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Profile | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="section-kicker">PROFILE</p><h1>Your account</h1><p>Account details connected to your SmartPark workspace.</p></div></div>
+{% if profile %}
+<section class="profile-card">
+  <div class="profile-avatar">{{ profile.name[:1]|upper }}</div>
+  <div class="profile-details">
+    <div><span>Full name</span><strong>{{ profile.name }}</strong></div>
+    <div><span>Email address</span><strong>{{ profile.email }}</strong></div>
+    <div><span>Phone number</span><strong>{{ profile.phone }}</strong></div>
+    <div><span>Member since</span><strong>{{ profile.created_at.strftime('%d %B %Y') }}</strong></div>
+  </div>
+</section>
+{% else %}
+<div class="empty-state wide"><i data-lucide="user-round"></i><h3>Profile unavailable</h3><p>We could not load your account details.</p></div>
+{% endif %}
+{% endblock %}

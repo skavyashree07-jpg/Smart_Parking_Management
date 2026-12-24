@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login | SmartPark{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-visual"><div class="auth-visual-content"><p class="section-kicker">WELCOME BACK</p><h1>Park smarter. Move faster.</h1><p>Sign in to manage your vehicles, slots and bookings from one place.</p></div></div>
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <div><p class="section-kicker">ACCOUNT LOGIN</p><h2>Welcome to SmartPark</h2><p>Enter your details to continue.</p></div>
+      <form method="post" class="form-stack">
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="email" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+        <button class="btn full" type="submit">Login <i data-lucide="arrow-right"></i></button>
+      </form>
+      <p class="auth-switch">New to SmartPark? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

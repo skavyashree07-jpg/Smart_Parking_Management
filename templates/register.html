@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register | SmartPark{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-visual register-visual"><div class="auth-visual-content"><p class="section-kicker">GET STARTED</p><h1>A simpler way to park.</h1><p>Create an account to register vehicles and reserve parking in moments.</p></div></div>
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <div><p class="section-kicker">CREATE ACCOUNT</p><h2>Join SmartPark</h2><p>All fields are required.</p></div>
+      <form method="post" class="form-stack">
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" maxlength="100" autocomplete="name" required></div>
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" maxlength="100" autocomplete="email" required></div>
+        <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" maxlength="15" autocomplete="tel" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required><small>Minimum 8 characters</small></div>
+        <button class="btn full" type="submit">Create account <i data-lucide="arrow-right"></i></button>
+      </form>
+      <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

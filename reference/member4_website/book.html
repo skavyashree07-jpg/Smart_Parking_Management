@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a slot</title><link rel="stylesheet" href="style.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Book a parking slot</h1>
+<div id="flash"></div>
+<div class="card" id="box"></div>
+</main>
+<script src="app.js"></script>
+<script>
+if (nav("book.html")) {
+  var d = load(), uid = +currentUser();
+  if (currentUser() === "admin") {
+    document.getElementById("box").innerHTML = "<p>Log in as a user (top right) to make a booking.</p>";
+  } else {
+    var vehicles = d.vehicles.filter(function (v) { return v.user_id === uid; });
+    var slots = d.slots.filter(function (s) { return s.status === "Available"; });
+    var box = document.getElementById("box");
+    if (!vehicles.length) box.innerHTML = "<p>You have no registered vehicles. Add a vehicle first.</p>";
+    else if (!slots.length) box.innerHTML = "<p>No slots are available right now.</p>";
+    else {
+      box.innerHTML =
+        '<form id="f"><label for="vehicle">Vehicle</label><select id="vehicle" required>' +
+        vehicles.map(function (v) { return '<option value="' + v.vehicle_id + '">' + esc(v.vehicle_number) + ' (' + esc(v.vehicle_type) + ')</option>'; }).join("") +
+        '</select><label for="slot">Slot</label><select id="slot" required>' +
+        slots.map(function (s) { return '<option value="' + s.slot_id + '" data-rate="' + s.hourly_rate + '">' + esc(s.slot_number) + ' - ' + esc(s.slot_type) + ' (Rs. ' + s.hourly_rate + '/hr)</option>'; }).join("") +
+        '</select><label for="start">Start</label><input type="datetime-local" id="start" required>' +
+        '<label for="end">End</label><input type="datetime-local" id="end" required>' +
+        '<div class="estimate" id="estimate"></div><p><button type="submit">Confirm booking</button></p></form>';
+      var slot = document.getElementById("slot"), st = document.getElementById("start"), en = document.getElementById("end"), est = document.getElementById("estimate");
+      function update() {
+        var rate = parseFloat(slot.options[slot.selectedIndex].getAttribute("data-rate")), a = new Date(st.value), b = new Date(en.value);
+        if (isNaN(a) || isNaN(b) || b <= a) { est.textContent = ""; return; }
+        var h = Math.ceil((b - a) / 3600000);
+        est.textContent = "Estimated total: Rs. " + (h * rate).toFixed(2) + " (" + h + " hour" + (h > 1 ? "s" : "") + ")";
+      }
+      [slot, st, en].forEach(function (el) { el.addEventListener("input", update); });
+      document.getElementById("f").onsubmit = function (e) {
+        e.preventDefault();
+        var r = bookSlot(document.getElementById("vehicle").value, slot.value, st.value, en.value);
+        if (r[0] === "success") { sessionStorage.setItem("msg", r[1]); location.href = "my-bookings.html"; }
+        else flash(r[1], r[0]);
+      };
+    }
+  }
+}
+</script></body></html>

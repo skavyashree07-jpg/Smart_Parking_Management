@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><p class="section-kicker">OPERATIONS OVERVIEW</p><h1>Parking control center</h1><p>Live records from your SmartPark database.</p></div>
+</div>
+
+<section class="metric-grid admin-metrics" id="reports">
+  <article class="metric-card"><span><i data-lucide="users"></i></span><div><p>Total users</p><strong>{{ total_users }}</strong></div></article>
+  <article class="metric-card"><span><i data-lucide="car-front"></i></span><div><p>Total vehicles</p><strong>{{ total_vehicles }}</strong></div></article>
+  <article class="metric-card"><span><i data-lucide="parking-circle"></i></span><div><p>Total slots</p><strong>{{ total_slots }}</strong></div></article>
+  <article class="metric-card"><span><i data-lucide="circle-check"></i></span><div><p>Available slots</p><strong>{{ available_slots }}</strong></div></article>
+  <article class="metric-card"><span><i data-lucide="circle-slash"></i></span><div><p>Occupied slots</p><strong>{{ occupied_slots }}</strong></div></article>
+  <article class="metric-card"><span><i data-lucide="calendar-check"></i></span><div><p>Confirmed bookings</p><strong>{{ confirmed }}</strong></div></article>
+</section>
+
+<section class="admin-grid" id="slots">
+  <section class="panel">
+    <div class="panel-heading"><span><i data-lucide="plus"></i></span><div><h2>Add parking slot</h2><p>Create a new database-backed slot.</p></div></div>
+    <form method="post" action="{{ url_for('add_slot') }}" class="form-stack">
+      <div class="field"><label for="slot_number">Slot number</label><input id="slot_number" name="slot_number" maxlength="10" required></div>
+      <div class="field"><label for="slot_type">Slot type</label><input id="slot_type" name="slot_type" maxlength="30" required></div>
+      <div class="field"><label for="hourly_rate">Hourly rate</label><input id="hourly_rate" type="number" name="hourly_rate" min="0" step="0.01" required></div>
+      <button class="btn" type="submit">Add slot <i data-lucide="plus"></i></button>
+    </form>
+  </section>
+
+  <section class="panel table-panel">
+    <div class="panel-heading"><span><i data-lucide="parking-circle"></i></span><div><h2>Parking slot management</h2><p>{{ slots|length }} configured slots</p></div></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Slot</th><th>Type</th><th>Status</th><th>Rate</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for slot in slots %}
+          <tr><td><strong>{{ slot.slot_number }}</strong></td><td>{{ slot.slot_type }}</td><td><span class="status-badge {{ slot.status|lower }}">{{ slot.status }}</span></td><td>₹{{ "%.2f"|format(slot.hourly_rate) }}</td><td><div class="table-actions"><a class="icon-button" href="{{ url_for('edit_slot', slot_id=slot.slot_id) }}" aria-label="Edit slot {{ slot.slot_number }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_slot', slot_id=slot.slot_id) }}" data-confirm="Delete this parking slot?"><button class="icon-button danger" type="submit" aria-label="Delete slot {{ slot.slot_number }}"><i data-lucide="trash-2"></i></button></form></div></td></tr>
+          {% else %}
+          <tr><td colspan="5"><div class="empty-state"><i data-lucide="parking-circle"></i><h3>No parking slots</h3><p>Add the first slot using the form.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<section class="dashboard-section" id="bookings">
+  <div class="section-heading compact"><div><p class="section-kicker">MANAGE BOOKINGS</p><h2>Recent bookings</h2></div><span class="record-count">{{ bookings|length }} records</span></div>
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Booking</th><th>User</th><th>Vehicle</th><th>Slot</th><th>Start</th><th>End</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr><td><strong>#{{ booking.booking_id }}</strong></td><td>{{ booking.name }}</td><td>{{ booking.vehicle_number }}</td><td>{{ booking.slot_number }}</td><td>{{ booking.start_time.strftime('%d %b, %H:%M') }}</td><td>{{ booking.end_time.strftime('%d %b, %H:%M') }}</td><td>₹{{ "%.2f"|format(booking.total_amount) }}</td><td><span class="status-badge {{ booking.booking_status|lower }}">{{ booking.booking_status }}</span></td></tr>
+          {% else %}
+          <tr><td colspan="8"><div class="empty-state"><i data-lucide="calendar-x"></i><h3>No bookings</h3><p>Booking records will appear here.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="admin-summary" id="users">
+  <div class="summary-card"><i data-lucide="users"></i><div><span>Registered users</span><strong>{{ total_users }}</strong></div></div>
+  <div class="summary-card"><i data-lucide="circle-x"></i><div><span>Cancelled bookings</span><strong>{{ cancelled }}</strong></div></div>
+  <div class="summary-card"><i data-lucide="wrench"></i><div><span>Maintenance slots</span><strong>{{ total_slots - available_slots - occupied_slots }}</strong></div></div>
+</section>
+{% endblock %}

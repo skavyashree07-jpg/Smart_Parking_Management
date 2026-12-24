@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit Vehicle | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="section-kicker">MY VEHICLES</p><h1>Edit vehicle</h1><p>Update the details saved for this vehicle.</p></div></div>
+<section class="panel narrow-panel">
+  <form method="post" class="form-stack">
+    <div class="field"><label for="vehicle_number">Vehicle number</label><input id="vehicle_number" name="vehicle_number" value="{{ vehicle.vehicle_number }}" maxlength="20" required></div>
+    <div class="field"><label for="vehicle_type">Vehicle type</label><input id="vehicle_type" name="vehicle_type" value="{{ vehicle.vehicle_type }}" maxlength="30" required></div>
+    <div class="field"><label for="vehicle_model">Vehicle model</label><input id="vehicle_model" name="vehicle_model" value="{{ vehicle.vehicle_model or '' }}" maxlength="50"></div>
+    <div class="form-actions"><button class="btn" type="submit">Save changes <i data-lucide="check"></i></button><a class="btn btn-ghost" href="{{ url_for('vehicle_list') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

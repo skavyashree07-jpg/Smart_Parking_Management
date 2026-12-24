@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}SmartPark | Find Your Perfect Parking Spot{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="hero-copy reveal">
+    <p class="section-kicker">SMART PARKING, REIMAGINED</p>
+    <h1>Find Your Perfect <span>Parking Spot</span></h1>
+    <p>Discover live parking availability, reserve a suitable slot and manage every trip from one focused workspace.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('slot_list') }}">Find parking <i data-lucide="arrow-up-right"></i></a>
+      {% if not logged_in %}<a class="btn btn-ghost" href="{{ url_for('register') }}">Create account</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-visual reveal">
+    <div class="hero-photo" role="img" aria-label="Modern parking garage"></div>
+    <div class="availability-float">
+      <span><i data-lucide="radio"></i> Live availability</span>
+      <strong>{{ available_count }}</strong>
+      <small>slots ready now</small>
+    </div>
+  </div>
+</section>
+
+<section class="search-panel reveal" aria-label="Search parking">
+  <form method="get" action="{{ url_for('slot_list') }}">
+    <label for="parking-search">Search parking</label>
+    <div class="search-control">
+      <i data-lucide="search"></i>
+      <input id="parking-search" name="q" placeholder="Slot number, vehicle type or status">
+      <button class="btn" type="submit">Search</button>
+    </div>
+  </form>
+  <div class="live-counts">
+    <span><b class="status-dot available"></b>{{ available_count }} Available</span>
+    <span><b class="status-dot occupied"></b>{{ occupied_count }} Occupied</span>
+    <span><b class="status-dot maintenance"></b>{{ maintenance_count }} Maintenance</span>
+  </div>
+</section>
+
+<section class="preview-section">
+  <div class="section-heading reveal">
+    <div>
+      <p class="section-kicker">LIVE PARKING PREVIEW</p>
+      <h2>Ready when you arrive</h2>
+    </div>
+    <a href="{{ url_for('slot_list') }}">View all slots <i data-lucide="arrow-right"></i></a>
+  </div>
+  <div class="preview-grid">
+    {% for slot in preview_slots %}
+    <article class="preview-card reveal">
+      <div class="preview-card-top">
+        <span class="slot-code">{{ slot.slot_number }}</span>
+        <span class="status-badge {{ slot.status|lower }}">{{ slot.status }}</span>
+      </div>
+      <div class="parking-graphic"><i data-lucide="car-front"></i></div>
+      <div>
+        <strong>{{ slot.slot_type }}</strong>
+        <p>₹{{ "%.2f"|format(slot.hourly_rate) }} / hour</p>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state wide"><i data-lucide="parking-circle"></i><h3>No parking preview yet</h3><p>Parking availability will appear when slots are added.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="how-section">
+  <div class="section-heading reveal"><div><h2>Park in three simple steps</h2></div></div>
+  <div class="steps-grid">
+    <article class="step-card reveal"><span>01</span><i data-lucide="search"></i><h3>Find a slot</h3><p>Search live availability by slot, vehicle type or status.</p></article>
+    <article class="step-card reveal"><span>02</span><i data-lucide="car-front"></i><h3>Choose your vehicle</h3><p>Select a registered vehicle and set your arrival window.</p></article>
+    <article class="step-card reveal"><span>03</span><i data-lucide="badge-check"></i><h3>Confirm booking</h3><p>Reserve instantly and keep all trip details in your dashboard.</p></article>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="feature-intro reveal"><h2>Parking that feels effortless</h2><p>One clear system for drivers and parking operators, built around real-time status and simple workflows.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card feature-large reveal"><i data-lucide="brain-circuit"></i><h3>Smart</h3><p>Live slot status and booking calculations keep every decision current.</p></article>
+    <article class="feature-card reveal"><i data-lucide="shield-check"></i><h3>Secure</h3><p>Protected login and account-bound booking actions.</p></article>
+    <article class="feature-card reveal"><i data-lucide="zap"></i><h3>Hassle-Free</h3><p>Book, manage and cancel from a focused dashboard.</p></article>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>{% block title %}SmartPark{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="{% if logged_in %}app-body user-app{% elif is_admin %}app-body admin-app{% else %}public-body{% endif %}">
+  {% if logged_in %}
+  <aside class="sidebar" id="sidebar">
+    <a class="brand brand-sidebar" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">S</span><span>SmartPark</span>
+    </a>
+    <nav class="sidebar-nav" aria-label="User navigation">
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint=='dashboard' %}active{% endif %}">
+        <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('slot_list') }}" class="{% if request.endpoint=='slot_list' %}active{% endif %}">
+        <i data-lucide="map-pin"></i><span>Find Parking</span>
+      </a>
+      <a href="{{ url_for('vehicle_list') }}" class="{% if request.endpoint in ['vehicle_list','edit_vehicle'] %}active{% endif %}">
+        <i data-lucide="car-front"></i><span>My Vehicles</span>
+      </a>
+      <a href="{{ url_for('my_bookings') }}" class="{% if request.endpoint=='my_bookings' %}active{% endif %}">
+        <i data-lucide="calendar-check"></i><span>My Bookings</span>
+      </a>
+      <a href="{{ url_for('profile') }}" class="{% if request.endpoint=='profile' %}active{% endif %}">
+        <i data-lucide="user-round"></i><span>Profile</span>
+      </a>
+    </nav>
+    <a class="sidebar-logout" href="{{ url_for('logout') }}">
+      <i data-lucide="log-out"></i><span>Logout</span>
+    </a>
+  </aside>
+  {% elif is_admin %}
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <a class="brand brand-sidebar" href="{{ url_for('admin') }}">
+      <span class="brand-mark">S</span><span>SmartPark <small>Admin</small></span>
+    </a>
+    <nav class="sidebar-nav" aria-label="Admin navigation">
+      <a href="{{ url_for('admin') }}" class="active"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+      <a href="{{ url_for('admin') }}#slots"><i data-lucide="parking-circle"></i><span>Manage Parking Slots</span></a>
+      <a href="{{ url_for('admin') }}#bookings"><i data-lucide="calendar-check"></i><span>Manage Bookings</span></a>
+      <a href="{{ url_for('admin') }}#users"><i data-lucide="users"></i><span>Manage Users</span></a>
+      <a href="{{ url_for('admin') }}#reports"><i data-lucide="chart-no-axes-combined"></i><span>Reports</span></a>
+    </nav>
+    <a class="sidebar-logout" href="{{ url_for('admin_logout') }}">
+      <i data-lucide="log-out"></i><span>Logout</span>
+    </a>
+  </aside>
+  {% else %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span><span>SmartPark</span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <i data-lucide="menu"></i>
+    </button>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('slot_list') }}">Find Parking</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a class="btn btn-small" href="{{ url_for('register') }}">Register</a>
+      <a class="admin-link" href="{{ url_for('admin_login') }}">Admin</a>
+    </nav>
+  </header>
+  {% endif %}
+
+  <div class="{% if logged_in or is_admin %}app-shell{% else %}public-shell{% endif %}">
+    {% if logged_in or is_admin %}
+    <header class="app-topbar">
+      <button class="sidebar-toggle" type="button" aria-label="Toggle sidebar">
+        <i data-lucide="panel-left"></i>
+      </button>
+      <div>
+        <span class="topbar-kicker">{% if is_admin %}Administrator{% else %}SmartPark workspace{% endif %}</span>
+        <strong>{% if is_admin %}Operations console{% else %}Welcome, {{ session.user_name }}{% endif %}</strong>
+      </div>
+      <a class="topbar-avatar" href="{% if is_admin %}{{ url_for('admin') }}{% else %}{{ url_for('profile') }}{% endif %}" aria-label="Account">
+        {% if is_admin %}A{% else %}{{ session.user_name[:1]|upper }}{% endif %}
+      </a>
+    </header>
+    {% endif %}
+
+    <main class="{% if logged_in or is_admin %}app-main{% else %}public-main{% endif %}">
+      {% with messages=get_flashed_messages() %}
+      {% if messages %}
+      <div class="toast-stack" aria-live="polite">
+        {% for message in messages %}
+        <div class="toast"><i data-lucide="info"></i><span>{{ message }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% if not logged_in and not is_admin %}
+  <footer class="site-footer">
+    <div>
+      <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span><span>SmartPark</span></a>
+      <p>Modern parking management for faster arrivals and simpler exits.</p>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('slot_list') }}">Find parking</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Register</a>
+      <a href="{{ url_for('admin_login') }}">Admin portal</a>
+    </div>
+    <span class="footer-copy">SmartPark · Parking made effortless</span>
+  </footer>
+  {% endif %}
+</body>
+</html>

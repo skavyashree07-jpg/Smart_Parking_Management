@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found | SmartPark{% endblock %}
+{% block content %}
+<section class="error-page"><i data-lucide="map-pin-off"></i><p class="section-kicker">404 ERROR</p><h1>That spot could not be found.</h1><p>The page may have moved or no longer exists.</p><a class="btn" href="{{ url_for('home') }}">Return home</a></section>
+{% endblock %}

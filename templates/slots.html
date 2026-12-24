@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Find Parking | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><p class="section-kicker">FIND PARKING</p><h1>Choose your perfect slot</h1><p>Review live status, vehicle compatibility and hourly rates.</p></div>
+</div>
+<form class="filter-bar" method="get">
+  <div class="search-control"><i data-lucide="search"></i><input name="q" value="{{ search }}" placeholder="Search slot, type or status"><button class="btn" type="submit">Search</button></div>
+</form>
+
+<div class="slot-grid full-slot-grid">
+  {% for slot in slots %}
+  <article class="slot-card">
+    <div class="slot-card-head"><span class="slot-code">{{ slot.slot_number }}</span><span class="status-badge {{ slot.status|lower }}">{{ slot.status }}</span></div>
+    <div class="parking-graphic"><i data-lucide="car-front"></i></div>
+    <div class="slot-details"><h3>{{ slot.slot_type }}</h3><p>₹{{ "%.2f"|format(slot.hourly_rate) }} <small>/ hour</small></p></div>
+    {% if slot.status == 'Available' %}
+      {% if logged_in %}
+      <form class="booking-form" method="post" action="{{ url_for('book_slot', slot_id=slot.slot_id) }}">
+        <label>Vehicle</label>
+        <select name="vehicle_id" required>
+          <option value="">Select vehicle</option>
+          {% for vehicle in vehicles %}<option value="{{ vehicle.vehicle_id }}">{{ vehicle.vehicle_number }} ({{ vehicle.vehicle_type }})</option>{% endfor %}
+        </select>
+        <label>Start time</label><input type="datetime-local" name="start_time" required>
+        <label>End time</label><input type="datetime-local" name="end_time" required>
+        {% if vehicles %}<button class="btn full" type="submit">Book now</button>{% else %}<p class="form-note">Add a vehicle before booking.</p><a class="btn btn-ghost full" href="{{ url_for('vehicle_list') }}">Add vehicle</a>{% endif %}
+      </form>
+      {% else %}
+      <a class="btn full" href="{{ url_for('login') }}">Login to book</a>
+      {% endif %}
+    {% else %}
+    <button class="btn full disabled" disabled>{% if slot.status=='Maintenance' %}Under maintenance{% else %}Not available{% endif %}</button>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="empty-state wide"><i data-lucide="search-x"></i><h3>No matching parking slots</h3><p>Try another slot number, vehicle type or status.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

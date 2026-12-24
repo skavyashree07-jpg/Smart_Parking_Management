@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit Parking Slot | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="section-kicker">MANAGE PARKING SLOTS</p><h1>Edit slot {{ slot.slot_number }}</h1><p>Update slot details and availability status.</p></div></div>
+<section class="panel narrow-panel">
+  <form method="post" class="form-stack">
+    <div class="field"><label for="slot_number">Slot number</label><input id="slot_number" name="slot_number" value="{{ slot.slot_number }}" maxlength="10" required></div>
+    <div class="field"><label for="slot_type">Slot type</label><input id="slot_type" name="slot_type" value="{{ slot.slot_type }}" maxlength="30" required></div>
+    <div class="field"><label for="status">Status</label><select id="status" name="status">{% for status in ['Available','Occupied','Maintenance'] %}<option value="{{ status }}" {% if slot.status==status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="hourly_rate">Hourly rate</label><input id="hourly_rate" type="number" name="hourly_rate" min="0" step="0.01" value="{{ slot.hourly_rate }}" required></div>
+    <div class="form-actions"><button class="btn" type="submit">Save changes <i data-lucide="check"></i></button><a class="btn btn-ghost" href="{{ url_for('admin') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

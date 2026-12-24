@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Vehicles | SmartPark{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><p class="section-kicker">MY VEHICLES</p><h1>Vehicle garage</h1><p>Add and manage the vehicles you use for bookings.</p></div>
+</div>
+<div class="content-grid">
+  <section class="panel">
+    <div class="panel-heading"><span><i data-lucide="plus"></i></span><div><h2>Add a vehicle</h2><p>Register a vehicle for faster booking.</p></div></div>
+    <form method="post" class="form-stack">
+      <div class="field"><label for="vehicle_number">Vehicle number</label><input id="vehicle_number" name="vehicle_number" maxlength="20" placeholder="e.g. KA01AB1234" required></div>
+      <div class="field"><label for="vehicle_type">Vehicle type</label><input id="vehicle_type" name="vehicle_type" maxlength="30" placeholder="Car, Bike or SUV" required></div>
+      <div class="field"><label for="vehicle_model">Vehicle model</label><input id="vehicle_model" name="vehicle_model" maxlength="50" placeholder="Optional model"></div>
+      <button class="btn" type="submit">Add vehicle <i data-lucide="plus"></i></button>
+    </form>
+  </section>
+  <section class="panel vehicle-list-panel">
+    <div class="panel-heading"><span><i data-lucide="car-front"></i></span><div><h2>Saved vehicles</h2><p>{{ vehicles|length }} registered vehicle{% if vehicles|length != 1 %}s{% endif %}</p></div></div>
+    {% for vehicle in vehicles %}
+    <article class="vehicle-row">
+      <div class="vehicle-icon"><i data-lucide="car-front"></i></div>
+      <div><strong>{{ vehicle.vehicle_number }}</strong><p>{{ vehicle.vehicle_type }}{% if vehicle.vehicle_model %} · {{ vehicle.vehicle_model }}{% endif %}</p></div>
+      <div class="row-actions">
+        <a class="icon-button" href="{{ url_for('edit_vehicle', vehicle_id=vehicle.vehicle_id) }}" aria-label="Edit {{ vehicle.vehicle_number }}"><i data-lucide="pencil"></i></a>
+        <form method="post" action="{{ url_for('delete_vehicle', vehicle_id=vehicle.vehicle_id) }}" data-confirm="Delete this vehicle? This action cannot be undone.">
+          <button class="icon-button danger" type="submit" aria-label="Delete {{ vehicle.vehicle_number }}"><i data-lucide="trash-2"></i></button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state"><i data-lucide="car-front"></i><h3>No vehicles yet</h3><p>Add your first vehicle to begin booking parking slots.</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
